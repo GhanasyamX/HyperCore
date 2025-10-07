@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace SHS.HyperCore.DI
 {
+    //yo, here is the update
     public static class ServiceLocator
     {
         private static readonly Dictionary<Type, object> services = new();
