@@ -1,0 +1,17 @@
+{
+  "name": "shs.hypercore.core.editor",
+  "references": [
+    "shs.hypercore.core.runtime",
+    "Unity.TextMeshPro"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "optionalUnityReferences": []
+}
