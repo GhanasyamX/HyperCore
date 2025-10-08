@@ -1,0 +1,8 @@
+{
+  "name": "shs.hypercore.core",
+  "displayName": "HyperCore Core",
+  "version": "0.1.0",
+  "unity": "2022.3",
+  "description": "Lightweight Core functionalities for Unity.",
+  "author": { "name": "Super Huge Studios" }
+}
