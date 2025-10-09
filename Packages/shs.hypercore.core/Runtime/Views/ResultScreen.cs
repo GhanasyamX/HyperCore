@@ -17,7 +17,7 @@ namespace SHS.HyperCore.Views
 
         public void ShowResult(DummyGameContext context)
         {
-            resultText.text = context.score.ToString();
+            resultText.text = "Score : " + context.score.ToString();
         }
     }
 

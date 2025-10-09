@@ -10,7 +10,7 @@ namespace SHS.HyperCore.Session.Game
         private GameLoopState gameLoopState = GameLoopState.Undefined;
         private bool isNewGame = true;
         private bool isGameRunning => gameLoopState == GameLoopState.InGame;
-        private int playerScore = 0;
+        private int playerScore => gameContext != null ? gameContext.score : 0;
         private float gameTime = 0f;
         private GameContext gameContext;
         [Inject] private IGameStateLoopManager stateLoopManager;
@@ -100,7 +100,7 @@ namespace SHS.HyperCore.Session.Game
             gameTime += Time.deltaTime;
             if (gameTime >= 1f)
             {
-                playerScore += 1;
+                gameContext.score++;
                 gameTime = 0f;
                 Debug.Log($"Score: {playerScore}");
             }
@@ -108,7 +108,6 @@ namespace SHS.HyperCore.Session.Game
 
         private void ResetForNewGame()
         {
-            playerScore = 0;
             gameTime = 0;
             isNewGame = true;
             gameContext?.ResetForNewGame();

@@ -93,6 +93,7 @@ public class DemoMenu : MonoBehaviour, IMainUI
     private void ShowQuitResultScreen(Action<GameLoopState> onProcessed)
     {
         quitResultScreen.Show();
+        quitResultScreen.ShowResult(gameContext as DummyGameContext);
         quitResultScreen.ListenOnClose(() =>
         {
             quitResultScreen.RemoveAllListeners();
