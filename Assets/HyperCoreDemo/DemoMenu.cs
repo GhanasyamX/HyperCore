@@ -3,6 +3,7 @@ using SHS.HyperCore.DI;
 using SHS.HyperCore.Session.Game;
 using SHS.HyperCore.Session.Game.Utils;
 using SHS.HyperCore.Session.UI;
+using SHS.HyperCore.Views;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -11,6 +12,7 @@ using UnityEngine.UI;
 public class DemoMenu : MonoBehaviour, IMainUI
 {
     [SerializeField] private List<GameButton> buttons;
+    [SerializeField] private BasicSettingsView settingsView;
 
     private UnityAction<UIButtonType> buttonListeners;
     private Dictionary<UIButtonType, Button> buttonMap;
@@ -19,10 +21,11 @@ public class DemoMenu : MonoBehaviour, IMainUI
     {
         ServiceLocator.Register<IMainUI>(this);
     }
-    
+
     void Start()
     {
-       SetupButtons();
+        SetupButtons();
+        buttonMap[UIButtonType.Settings].onClick.AddListener(() => settingsView.Show());
     }
 
     private void SetupButtons()
