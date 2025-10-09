@@ -1,9 +1,11 @@
 using System;
     
 namespace SHS.HyperCore.Session.Game
-{ 
-    public interface IGameManager
+{
+    public interface IGameManager : IGameLoopStateUser
     {
-        void SetGameState(GameLoopState newState,Action<GameLoopState> onProcessed = null);
+        public GameContext GetGameContextModel();
+        public bool CanRevive();
+        public void MakeReadyForRevive(Action onComplete);
     }
 }

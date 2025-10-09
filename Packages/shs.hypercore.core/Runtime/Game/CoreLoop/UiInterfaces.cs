@@ -5,10 +5,9 @@ using UnityEngine.Events;
 
 namespace SHS.HyperCore.Session.UI
 {
-    public interface IMainUI
+    public interface IMainUI:IGameLoopStateUser
     {
         void ListenButton(UnityAction<UIButtonType> onButtonPressed);
         void UnListenButton(UnityAction<UIButtonType> onButtonPressed);
-        void SetGameState(GameLoopState state);
     }
 }

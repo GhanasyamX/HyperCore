@@ -1,5 +1,8 @@
 {
   "name": "shs.hypercore.core.runtime",
+  "references": [
+    "Unity.TextMeshPro"
+  ],
   "autoReferenced": true,
   "noEngineReferences": false
 }

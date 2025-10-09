@@ -1,16 +1,24 @@
 using System;
 using SHS.HyperCore.DI;
+using SHS.HyperCore.Game;
 using SHS.HyperCore.Session.UI;
 using UnityEngine;
 
 namespace SHS.HyperCore.Session.Game
 {
-    public class GameStateLoopManager : MonoBehaviour
+    public class GameStateLoopManager : MonoBehaviour,IGameStateLoopManager
     {
         private GameLoopState gameLoopState = GameLoopState.Undefined;
+        private GameContext context;
 
         [Inject] private IMainUI ui;
         [Inject] private IGameManager gameManager;
+        [Inject] private IReviveHelper reviveHelper;
+
+        void Awake()
+        {
+            ServiceLocator.Register<IGameStateLoopManager>(this);
+        }
 
         void Start()
         {
@@ -19,6 +27,9 @@ namespace SHS.HyperCore.Session.Game
                 Debug.LogError("UI is not injected in GameStateLoopManager");
             SetGameState(GameLoopState.ReadyToStart);
             ui.ListenButton(OnUIButton);
+            context = gameManager.GetGameContextModel();
+            ui.SetGameContext(context);
+            gameManager.SetGameContext(context);
         }
 
         private void OnUIButton(UIButtonType buttonType)
@@ -35,7 +46,7 @@ namespace SHS.HyperCore.Session.Game
                     SetGameState(GameLoopState.InGame);
                     break;
                 case UIButtonType.Quit:
-                    SetGameState(GameLoopState.Ended);
+                    SetGameState(GameLoopState.Ended_Quit);
                     break;
                 case UIButtonType.Retry:
                     SetGameState(GameLoopState.ReadyToStart);
@@ -51,14 +62,26 @@ namespace SHS.HyperCore.Session.Game
             if (gameLoopState != newState)
             {
                 gameLoopState = newState;
-                ui.SetGameState(gameLoopState);
-
-                if (newState == GameLoopState.Ended)
+                if (newState == GameLoopState.Ended_Quit)
                 {
-                    Debug.Log("Ending game, transitioning to ReadyToStart after processing");
-                    gameManager.SetGameState(GameLoopState.Ended, OnGameManagerProcessDone);
+                    ui.SetGameState(gameLoopState,OnGameManagerProcessDone);
+                    gameManager.SetGameState(GameLoopState.Ended_Quit);
                 }
-                else gameManager.SetGameState(gameLoopState);
+                else if (newState == GameLoopState.Ended_Win)
+                {
+                    ui.SetGameState(gameLoopState,OnGameManagerProcessDone);
+                    gameManager.SetGameState(gameLoopState);
+                }
+                else if (newState == GameLoopState.Ended_Lose)
+                {
+                    ui.SetGameState(gameLoopState,OnGameManagerProcessDone);
+                    gameManager.SetGameState(gameLoopState);
+                }
+                else
+                {
+                    ui.SetGameState(gameLoopState,OnGameManagerProcessDone);
+                    gameManager.SetGameState(gameLoopState);
+                }
             }
 
         }
@@ -66,13 +89,59 @@ namespace SHS.HyperCore.Session.Game
         private void OnGameManagerProcessDone(GameLoopState state)
         {
             Debug.Log($"GameManager processed state: {state}");
-            if (state == GameLoopState.Ended)
+            if (state == GameLoopState.Ended_Quit)
             {
                 Debug.Log("Resetting to ReadyToStart state");
                 SetGameState(GameLoopState.ReadyToStart);
             }
+            else if (state == GameLoopState.Ended_Win)
+            {
+                SetGameState(GameLoopState.ReadyToStart);
+            }
+            else if (state == GameLoopState.Ended_Lose)
+            {
+                SetGameState(GameLoopState.ReadyToStart);
+            }
+            else if (state == GameLoopState.ChoseToRevive)
+            {
+                reviveHelper.UseRevive((success) =>
+                {
+                    if (success)
+                    {
+                        gameManager.MakeReadyForRevive(() =>
+                        {
+                            SetGameState(GameLoopState.InGame);
+                        });
+                    }
+                    else
+                    {
+                        SetGameState(GameLoopState.ReadyToStart);
+                    }
+                });
+            }
         }
-       
+
+        public void OnGameWon()
+        {
+            SetGameState(GameLoopState.Ended_Win);
+        }
+
+        public void OnGameLost()
+        {
+            SetGameState(GameLoopState.Ended_Lose);
+        }
+
+        public bool CanUseRevive()
+        {
+           return gameManager.CanRevive();
+        }
+    }
+
+    public interface IGameStateLoopManager
+    {
+        void OnGameWon();
+        void OnGameLost();
+        bool CanUseRevive();
     }
 
     public enum GameLoopState
@@ -82,6 +151,9 @@ namespace SHS.HyperCore.Session.Game
         InGame,
         Paused,
         Restarting,
-        Ended
+        Ended_Quit,
+        Ended_Win,
+        Ended_Lose,
+        ChoseToRevive
     }
 }

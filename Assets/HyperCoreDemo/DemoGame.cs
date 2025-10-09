@@ -12,9 +12,16 @@ namespace SHS.HyperCore.Session.Game
         private bool isGameRunning => gameLoopState == GameLoopState.InGame;
         private int playerScore = 0;
         private float gameTime = 0f;
+        private GameContext gameContext;
+        [Inject] private IGameStateLoopManager stateLoopManager;
         void Awake()
         {
             ServiceLocator.Register<IGameManager>(this);
+        }
+
+        void Start()
+        {
+            DependencyInjector.InjectDependencies(this);
         }
 
         public void SetGameState(GameLoopState newState, Action<GameLoopState> onProcessed = null)
@@ -38,8 +45,8 @@ namespace SHS.HyperCore.Session.Game
                 case GameLoopState.Paused:
                     onProcessed?.Invoke(newState);
                     break;
-                case GameLoopState.Ended:
-                    OnGameOver(onProcessed);
+                case GameLoopState.Ended_Quit:
+                    OnGameQuit(onProcessed);
                     break;
 
                 default:
@@ -67,10 +74,10 @@ namespace SHS.HyperCore.Session.Game
             Debug.Log("Resuming Game");
         }
 
-        private void OnGameOver(Action<GameLoopState> onProcessed)
+        private void OnGameQuit(Action<GameLoopState> onProcessed)
         {
             Debug.Log("Game Over");
-            StartCoroutine(ShowResultsRoutine(() => onProcessed?.Invoke(GameLoopState.Ended)));
+            StartCoroutine(ShowResultsRoutine(() => onProcessed?.Invoke(GameLoopState.Ended_Quit)));
         }
 
         private IEnumerator ShowResultsRoutine(Action onComplete)
@@ -104,6 +111,7 @@ namespace SHS.HyperCore.Session.Game
             playerScore = 0;
             gameTime = 0;
             isNewGame = true;
+            gameContext?.ResetForNewGame();
         }
 
         void Update()
@@ -112,6 +120,37 @@ namespace SHS.HyperCore.Session.Game
             {
                 GameLoop();
             }
+            //lose on q
+            if (Input.GetKeyDown(KeyCode.Q))
+            {
+                stateLoopManager.OnGameLost();
+            }
+            //win on w
+            if (Input.GetKeyDown(KeyCode.W))
+            {
+                stateLoopManager.OnGameWon();
+            }
+        }
+
+        public void SetGameContext(GameContext context)
+        {
+            gameContext = context;
+        }
+
+        public GameContext GetGameContextModel()
+        {
+            return new DummyGameContext();
+        }
+
+        public bool CanRevive()
+        {
+            return true;
+        }
+
+        public void MakeReadyForRevive(Action onComplete)
+        {
+            Debug.Log("Preparing for Revive...");
+            onComplete?.Invoke();
         }
     }
 }
