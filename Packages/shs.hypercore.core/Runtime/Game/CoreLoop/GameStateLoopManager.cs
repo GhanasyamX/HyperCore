@@ -23,8 +23,15 @@ namespace SHS.HyperCore.Session.Game
         void Start()
         {
             DependencyInjector.InjectDependencies(this);
-            if (ui == null)
-                Debug.LogError("UI is not injected in GameStateLoopManager");
+            WireDependencies();
+        }
+
+        private void WireDependencies()
+        {
+             if (ui == null || gameManager == null || reviveHelper == null)
+                Debug.LogError("One or more dependencies are not injected in GameStateLoopManager");
+            gameManager.SetStateLoopManager(this);
+            ui.SetStateLoopManager(this);
             SetGameState(GameLoopState.ReadyToStart);
             ui.ListenButton(OnUIButton);
             context = gameManager.GetGameContextModel();

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using SHS.HyperCore.DI;
 using SHS.HyperCore.Session.Game;
 using SHS.HyperCore.Session.Game.Utils;
 using SHS.HyperCore.Session.UI;
@@ -10,7 +9,7 @@ using UnityEngine.Events;
 using UnityEngine.UI;
 
 
-public class DemoMenu : MonoBehaviour, IMainUI
+public class DemoMenu : MenuBase<DummyGameContext>
 {
     [SerializeField] private List<GameButton> buttons;
     [SerializeField] private BasicSettingsView settingsView;
@@ -20,18 +19,16 @@ public class DemoMenu : MonoBehaviour, IMainUI
 
     private UnityAction<UIButtonType> buttonListeners;
     private Dictionary<UIButtonType, Button> buttonMap;
-    private GameContext gameContext;
-    [Inject] private IGameStateLoopManager gameStateLoopManager;
 
-    void Awake()
+    protected override void Awake()
     {
-        ServiceLocator.Register<IMainUI>(this);
+        base.Awake();
         SetupButtons();
     }
 
-    void Start()
+    protected override void Start()
     {
-        DependencyInjector.InjectDependencies(this);
+        base.Start();
         buttonMap[UIButtonType.Settings].onClick.AddListener(() => settingsView.Show());
     }
 
@@ -40,60 +37,47 @@ public class DemoMenu : MonoBehaviour, IMainUI
         HashSet<GameButton> uniqueButtons = new HashSet<GameButton>(buttons);
         foreach (var button in uniqueButtons)
         {
-            button.onClick.AddListener(() => buttonListeners?.Invoke(button.buttonType));
+            button.onClick.AddListener(() => OnButtonClick(button.buttonType));
             buttonMap ??= new Dictionary<UIButtonType, Button>();
             if (!buttonMap.ContainsKey(button.buttonType))
                 buttonMap.Add(button.buttonType, button);
         }
     }
-
-    public void ListenButton(UnityAction<UIButtonType> onButtonPressed)
+    
+    private void OnButtonClick(UIButtonType buttonType)
     {
-        buttonListeners += onButtonPressed;
+        ProcessButtonClick(buttonType);
     }
 
-    public void UnListenButton(UnityAction<UIButtonType> onButtonPressed)
+    protected override void SetForGameReadyToStart()
     {
-        buttonListeners -= onButtonPressed;
+        buttonMap[UIButtonType.Start].gameObject.SetActive(true);
+        buttonMap[UIButtonType.Settings].gameObject.SetActive(true);
     }
 
-    public void SetGameState(GameLoopState state, Action<GameLoopState> onProcessed = null)
+    protected override void SetForInGame()
     {
-        TurnOffAllButtons();
-        switch (state)
+         buttonMap[UIButtonType.Pause].gameObject.SetActive(true);
+    }
+
+    protected override void SetForPaused()
+    {
+        buttonMap[UIButtonType.Resume].gameObject.SetActive(true);
+        buttonMap[UIButtonType.Settings].gameObject.SetActive(true);
+        buttonMap[UIButtonType.Quit].gameObject.SetActive(true);
+    }
+
+    protected override void ResetMenu()
+    {
+         foreach (var button in buttonMap.Values)
         {
-            case GameLoopState.ReadyToStart:
-                buttonMap[UIButtonType.Start].gameObject.SetActive(true);
-                buttonMap[UIButtonType.Settings].gameObject.SetActive(true);
-                break;
-            case GameLoopState.InGame:
-                buttonMap[UIButtonType.Pause].gameObject.SetActive(true);
-                break;
-            case GameLoopState.Paused:
-                buttonMap[UIButtonType.Resume].gameObject.SetActive(true);
-                buttonMap[UIButtonType.Settings].gameObject.SetActive(true);
-                buttonMap[UIButtonType.Quit].gameObject.SetActive(true);
-                break;
-                
-            case GameLoopState.Ended_Quit:
-                ShowQuitResultScreen(onProcessed);
-                break;
-            case GameLoopState.Ended_Win:
-                ShowWinResultScreen(onProcessed);
-                break;
-            case GameLoopState.Ended_Lose:
-                ShowLoseResultScreen(onProcessed);
-                break;
-            default:
-                Debug.LogWarning($"Unhandled game state: {state}");
-                break;
+            button.gameObject.SetActive(false);
         }
     }
 
-    private void ShowQuitResultScreen(Action<GameLoopState> onProcessed)
+    protected override void ShowQuitResultScreen(Action<GameLoopState> onProcessed)
     {
         quitResultScreen.Show();
-        quitResultScreen.ShowResult(gameContext as DummyGameContext);
         quitResultScreen.ListenOnClose(() =>
         {
             quitResultScreen.RemoveAllListeners();
@@ -101,10 +85,10 @@ public class DemoMenu : MonoBehaviour, IMainUI
         });
     }
 
-    private void ShowLoseResultScreen(Action<GameLoopState> onProcessed)
+    protected override void ShowLoseResultScreen(Action<GameLoopState> onProcessed)
     {
         loseResultScreen.Show();
-        loseResultScreen.ShowResult(gameContext as DummyGameContext);
+        loseResultScreen.ShowResult(gameContext);
         if (gameStateLoopManager.CanUseRevive())
         {
             loseResultScreen.SetReviveButton(true, () =>
@@ -121,11 +105,10 @@ public class DemoMenu : MonoBehaviour, IMainUI
         }
     }
 
-
-    private void ShowWinResultScreen(Action<GameLoopState> onProcessed)
+    protected override void ShowWinResultScreen(Action<GameLoopState> onProcessed)
     {
         winResultScreen.Show();
-        winResultScreen.ShowResult(gameContext as DummyGameContext);
+        winResultScreen.ShowResult(gameContext);
         winResultScreen.ListenOnClose(() =>
         {
             winResultScreen.RemoveAllListeners();
@@ -133,16 +116,4 @@ public class DemoMenu : MonoBehaviour, IMainUI
         });
     }
 
-    private void TurnOffAllButtons()
-    {
-        foreach (var button in buttonMap.Values)
-        {
-            button.gameObject.SetActive(false);
-        }
-    }
-
-    public void SetGameContext(GameContext context)
-    {
-        gameContext = context;
-    }
 }
