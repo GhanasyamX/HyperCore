@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a2af273d44f1402889e6c428563a030, type: 3}
+  m_Name: SfxLibrary
+  m_EditorClassIdentifier: 
+  _sfxConfigs:
+  - {fileID: 11400000, guid: 9333fc73f5cf24c328373e18c1f77b0d, type: 2}
+  - {fileID: 11400000, guid: 71507874452744c9592a431cd390accb, type: 2}
+  - {fileID: 11400000, guid: 9813c2fe0b4f54ea1b3c355b040d116a, type: 2}
+  _bgmConfigs:
+  - {fileID: 11400000, guid: 8bfe19ca75fba4ac6a79d2e47154f901, type: 2}

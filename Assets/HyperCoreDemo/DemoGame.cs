@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using SHS.HyperCore.DI;
 using SHS.HyperCore.Game.CoreLoop;
+using SHS.HyperCore.Runtime.Sensories;
 using UnityEngine;
 
 namespace SHS.HyperCore.Session.Game
@@ -12,6 +13,7 @@ namespace SHS.HyperCore.Session.Game
         private bool isGameRunning => gameLoopState == GameLoopState.InGame;
         private int playerScore => gameContext != null ? gameContext.score : 0;
         private float gameTime = 0f;
+        [Inject] ISfxManager sfxManager;
        
 
         protected override void TransitionToGamePlay()
@@ -60,6 +62,12 @@ namespace SHS.HyperCore.Session.Game
             {
                 OnGameWon();
             }
+
+            if (Input.GetKeyDown(KeyCode.P))
+            {
+                sfxManager.PlaySfx("1");
+            }
+            
         }
 
         public override void MakeReadyForRevive(Action onComplete)
