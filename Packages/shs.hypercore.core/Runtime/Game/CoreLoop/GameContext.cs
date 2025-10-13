@@ -9,10 +9,12 @@ namespace SHS.HyperCore.Session.Game
     public class DummyGameContext:GameContext
     {
         public bool hasWon = false;
+        public bool isNewHighScore = false;
         public override void ResetForNewGame()
         {
             score = 0;
             hasWon = false;
+            isNewHighScore = false;
         }
     }
 }

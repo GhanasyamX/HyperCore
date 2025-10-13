@@ -1,4 +1,5 @@
 using SHS.HyperCore.DI;
+using SHS.HyperCore.Leaderboards;
 using UnityEngine;
 
 namespace SHS.HyperCore.Session
@@ -11,7 +12,9 @@ namespace SHS.HyperCore.Session
 
         void Awake()
         {
+            LeaderboardBootstrapper.EnsureService();
             dependencyVerifier.ListenAllDependencyReady(OnDependenciesReady);
+            
         }
 
         private void OnDependenciesReady()

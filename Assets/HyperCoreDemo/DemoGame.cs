@@ -51,7 +51,7 @@ namespace SHS.HyperCore.Session.Game
             gameTime += Time.deltaTime;
             if (gameTime >= 1f)
             {
-                gameContext.score++;
+                gameContext.score+=100;
                 gameTime = 0f;
                 Debug.Log($"Score: {playerScore}");
             }

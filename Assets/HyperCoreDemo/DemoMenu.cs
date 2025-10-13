@@ -4,6 +4,8 @@ using SHS.HyperCore.Session.Game;
 using SHS.HyperCore.Session.Game.Utils;
 using SHS.HyperCore.Session.UI;
 using SHS.HyperCore.Views;
+using SHS.HyperCore.Leaderboards;
+using SHS.HyperCore.DI;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -16,9 +18,11 @@ public class DemoMenu : MenuBase<DummyGameContext>
     [SerializeField] private ResultScreen quitResultScreen;
     [SerializeField] private WinResultScreen winResultScreen;
     [SerializeField] private LoseResultScreen loseResultScreen;
+    [SerializeField] private int leaderboardDisplayCount = 5;
 
     private UnityAction<UIButtonType> buttonListeners;
     private Dictionary<UIButtonType, Button> buttonMap;
+    [Inject] private ILeaderboardService leaderboardService;
 
     protected override void Awake()
     {
@@ -78,6 +82,7 @@ public class DemoMenu : MenuBase<DummyGameContext>
     protected override void ShowQuitResultScreen(Action<GameLoopState> onProcessed)
     {
         quitResultScreen.Show();
+        DisplayLeaderboard(quitResultScreen);
         quitResultScreen.ListenOnClose(() =>
         {
             quitResultScreen.RemoveAllListeners();
@@ -89,6 +94,7 @@ public class DemoMenu : MenuBase<DummyGameContext>
     {
         loseResultScreen.Show();
         loseResultScreen.ShowResult(gameContext);
+        DisplayLeaderboard(loseResultScreen);
         if (gameStateLoopManager.CanUseRevive())
         {
             loseResultScreen.SetReviveButton(true, () =>
@@ -109,11 +115,31 @@ public class DemoMenu : MenuBase<DummyGameContext>
     {
         winResultScreen.Show();
         winResultScreen.ShowResult(gameContext);
+        DisplayLeaderboard(winResultScreen);
         winResultScreen.ListenOnClose(() =>
         {
             winResultScreen.RemoveAllListeners();
             onProcessed?.Invoke(GameLoopState.Ended_Win);
         });
+    }
+
+    private void DisplayLeaderboard(ResultScreen screen)
+    {
+        if (screen == null)
+        {
+            return;
+        }
+
+        var service = leaderboardService ?? LeaderboardBootstrapper.EnsureService();
+        if (service == null)
+        {
+            screen.ShowLeaderboard(null);
+            return;
+        }
+
+        var count = Mathf.Max(1, leaderboardDisplayCount);
+        var entries = service.GetTopEntries(count);
+        screen.ShowLeaderboard(entries);
     }
 
 }

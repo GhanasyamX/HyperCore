@@ -1,6 +1,7 @@
 using System;
 using SHS.HyperCore.DI;
 using SHS.HyperCore.Game;
+using SHS.HyperCore.Leaderboards;
 using SHS.HyperCore.Session.UI;
 using UnityEngine;
 
@@ -14,6 +15,7 @@ namespace SHS.HyperCore.Session.Game
         [Inject] private IMainUI ui;
         [Inject] private IGameManager gameManager;
         [Inject] private IReviveHelper reviveHelper;
+        [Inject] private ILeaderboardService leaderboard;
 
         void Awake()
         {
@@ -30,6 +32,7 @@ namespace SHS.HyperCore.Session.Game
         {
              if (ui == null || gameManager == null || reviveHelper == null)
                 Debug.LogError("One or more dependencies are not injected in GameStateLoopManager");
+            leaderboard ??= LeaderboardBootstrapper.EnsureService();
             gameManager.SetStateLoopManager(this);
             ui.SetStateLoopManager(this);
             SetGameState(GameLoopState.ReadyToStart);
@@ -76,11 +79,13 @@ namespace SHS.HyperCore.Session.Game
                 }
                 else if (newState == GameLoopState.Ended_Win)
                 {
+                    UpdateContextForResult(newState);
                     ui.SetGameState(gameLoopState,OnGameManagerProcessDone);
                     gameManager.SetGameState(gameLoopState);
                 }
                 else if (newState == GameLoopState.Ended_Lose)
                 {
+                    UpdateContextForResult(newState);
                     ui.SetGameState(gameLoopState,OnGameManagerProcessDone);
                     gameManager.SetGameState(gameLoopState);
                 }
@@ -91,6 +96,23 @@ namespace SHS.HyperCore.Session.Game
                 }
             }
 
+        }
+
+        private void UpdateContextForResult(GameLoopState endState)
+        {
+            if (context == null)
+            {
+                return;
+            }
+
+            var service = leaderboard ?? LeaderboardBootstrapper.EnsureService();
+            var isHighScore = service?.TryAddScore(context.score) ?? false;
+
+            if (context is DummyGameContext dummyContext)
+            {
+                dummyContext.hasWon = endState == GameLoopState.Ended_Win;
+                dummyContext.isNewHighScore = isHighScore;
+            }
         }
 
         private void OnGameManagerProcessDone(GameLoopState state)
