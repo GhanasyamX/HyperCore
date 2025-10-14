@@ -36,6 +36,11 @@ namespace SHS.HyperCore.UIComponents
             DoShowStrategy(() => onComplete?.Invoke());
         }
 
+        public void ShowNextFrame(Action onComplete = null)
+        {
+          CallAfterDelay(0.1f, () => Show(onComplete));
+        }
+
         public void Hide()
         {
             DoHideStrategy(() => onClose?.Invoke());
