@@ -1828,6 +1828,7 @@ MonoBehaviour:
   winResultScreen: {fileID: 1501093025}
   loseResultScreen: {fileID: 682937974}
   leaderboardDisplayCount: 5
+  leaderboardView: {fileID: 598336913}
 --- !u!114 &518845642
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1927,6 +1928,7 @@ MonoBehaviour:
   view: {fileID: 987095640}
   closeButton: {fileID: 826611565}
   anim: {fileID: 0}
+  confirmButton: {fileID: 0}
   leaderboardContentPrefab: {fileID: 1767209865571238355, guid: 4560f0c9a525641abbefac6898b85695, type: 3}
   contentParent: {fileID: 1334500854}
   maxEntries: 10
@@ -2280,7 +2282,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &682937973
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3685,7 +3687,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 72
+  m_fontSize: 63.15
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -3752,7 +3754,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1195408332
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5237,7 +5239,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1501093024
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5295,7 +5297,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1545052841
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5818,7 +5820,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1799052258
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6386,7 +6388,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1990457812
 RectTransform:
   m_ObjectHideFlags: 0
