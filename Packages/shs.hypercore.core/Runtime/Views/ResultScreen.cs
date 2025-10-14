@@ -18,6 +18,8 @@ namespace SHS.HyperCore.Views
     public class ResultScreen : PopupWithConfirm
     {
         [SerializeField] private TMP_Text resultText;
+
+        [SerializeField] private LeaderboardView leaderboardView;
         [SerializeField] private GameObject leaderboardTitle;
         [SerializeField] private TMP_Text leaderboardEntries;
 
@@ -40,56 +42,62 @@ namespace SHS.HyperCore.Views
 
         public void ShowLeaderboard(IReadOnlyList<LeaderboardEntry> entries)
         {
-            if (leaderboardEntries == null)
-            {
-                return;
-            }
+            // if (leaderboardEntries == null)
+            // {
+            //     return;
+            // }
 
-            var hasEntries = entries != null && entries.Count > 0;
+            // var hasEntries = entries != null && entries.Count > 0;
 
-            if (leaderboardTitle != null)
-            {
-                leaderboardTitle.gameObject.SetActive(hasEntries);
-            }
+            // if (leaderboardTitle != null)
+            // {
+            //     leaderboardTitle.gameObject.SetActive(hasEntries);
+            // }
 
-            leaderboardEntries.gameObject.SetActive(true);
+            // leaderboardEntries.gameObject.SetActive(true);
 
-            if (!hasEntries)
-            {
-                leaderboardEntries.text = "No scores yet.";
-                return;
-            }
+            // if (!hasEntries)
+            // {
+            //     leaderboardEntries.text = "No scores yet.";
+            //     return;
+            // }
 
-            var builder = new StringBuilder(entries.Count * 24);
-            for (var i = 0; i < entries.Count; i++)
-            {
-                var entry = entries[i];
-                if (entry == null)
-                {
-                    continue;
-                }
+            // var builder = new StringBuilder(entries.Count * 24);
+            // for (var i = 0; i < entries.Count; i++)
+            // {
+            //     var entry = entries[i];
+            //     if (entry == null)
+            //     {
+            //         continue;
+            //     }
 
-                builder.Append(i + 1)
-                    .Append(". ")
-                    .Append(entry.PlayerName)
-                    .Append(" - ")
-                    .Append(entry.Score);
+            //     builder.Append(i + 1)
+            //         .Append(". ")
+            //         .Append(entry.PlayerName)
+            //         .Append(" - ")
+            //         .Append(entry.Score);
 
-                var achievedAt = entry.AchievedAt;
-                if (achievedAt > DateTime.MinValue && achievedAt < DateTime.MaxValue)
-                {
-                    builder.Append(" (")
-                        .Append(achievedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
-                        .Append(')');
-                }
+            //     var achievedAt = entry.AchievedAt;
+            //     if (achievedAt > DateTime.MinValue && achievedAt < DateTime.MaxValue)
+            //     {
+            //         builder.Append(" (")
+            //             .Append(achievedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))
+            //             .Append(')');
+            //     }
 
-                if (i < entries.Count - 1)
-                {
-                    builder.AppendLine();
-                }
-            }
+            //     if (i < entries.Count - 1)
+            //     {
+            //         builder.AppendLine();
+            //     }
+            // }
 
-            leaderboardEntries.text = builder.ToString();
+            // leaderboardEntries.text = builder.ToString();
+
+            if(entries==null || entries.Count==0)
+            return;
+          leaderboardView.UpdateLeaderboard(entries);
+          leaderboardView.Show();
+
         }
     }
 

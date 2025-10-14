@@ -36,6 +36,11 @@ namespace SHS.HyperCore.UIComponents
             DoShowStrategy(() => onComplete?.Invoke());
         }
 
+        public void ShowNextFrame(Action onComplete = null)
+        {
+          CallAfterDelay(0.1f, () => Show(onComplete));
+        }
+
         public void Hide()
         {
             DoHideStrategy(() => onClose?.Invoke());
@@ -64,17 +69,18 @@ namespace SHS.HyperCore.UIComponents
 
         protected virtual void DoShowStrategy(UnityAction onComplete)
         {
+            Debug.Log("Showing view: " + gameObject.name);
             if (hasAnim)
             {
                 anim.SetTrigger("In");
                 CallAfterDelay(0.75f, () =>
                 {
-                    gameObject.SetActive(true);
+                    view.gameObject.SetActive(true);
                     onComplete?.Invoke();
                 });
                 return;
             }
-            gameObject.SetActive(true);
+            view.gameObject.SetActive(true);
             onComplete?.Invoke();
         }
 

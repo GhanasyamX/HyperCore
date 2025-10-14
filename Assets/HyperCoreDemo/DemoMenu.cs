@@ -19,6 +19,7 @@ public class DemoMenu : MenuBase<DummyGameContext>
     [SerializeField] private WinResultScreen winResultScreen;
     [SerializeField] private LoseResultScreen loseResultScreen;
     [SerializeField] private int leaderboardDisplayCount = 5;
+    [SerializeField] private LeaderboardView leaderboardView;
 
     private UnityAction<UIButtonType> buttonListeners;
     private Dictionary<UIButtonType, Button> buttonMap;
@@ -139,7 +140,8 @@ public class DemoMenu : MenuBase<DummyGameContext>
 
         var count = Mathf.Max(1, leaderboardDisplayCount);
         var entries = service.GetTopEntries(count);
-        screen.ShowLeaderboard(entries);
+          leaderboardView.UpdateLeaderboard(entries);
+          leaderboardView.Show();
     }
 
 }
