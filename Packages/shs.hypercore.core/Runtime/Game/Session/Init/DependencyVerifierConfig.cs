@@ -4,7 +4,9 @@ using UnityEngine;
 using System.Linq;
 using System.Reflection;
 using UnityEditor;
+#if UNITY_EDITOR
 using UnityEditor.IMGUI.Controls;
+#endif
 
 namespace SHS.HyperCore.Session
 {
