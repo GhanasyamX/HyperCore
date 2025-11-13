@@ -1,0 +1,9 @@
+{
+  "name": "shs.hypercore.iap.runtime",
+  "references": [
+    "shs.hypercore.core.runtime",
+    "UnityEngine.Purchasing"
+  ],
+  "autoReferenced": true,
+  "noEngineReferences": false
+}
